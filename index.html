@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Matalog — Matematik Arena</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e1a;--surface:#111827;--card:#1a1f35;--border:#2a3050;--text:#e0e8ff;--dim:#7a8ab0;--accent:#4488ff;--accent2:#00cc88;--danger:#ff4466;--warn:#ffaa44}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;display:flex;align-items:center;justify-content:center}
+.theme-yesil{--accent:#22c55e;--accent2:#10b981}
+.theme-mor{--accent:#a855f7;--accent2:#8b5cf6}
+.theme-kirmizi{--accent:#ef4444;--accent2:#dc2626}
+.theme-turkuaz{--accent:#06b6d4;--accent2:#0891b2}
+body.theme-yesil,.theme-mor body,.theme-kirmizi body,.theme-turkuaz body{}
+.scanline{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:999}
+#bg3d{position:fixed;inset:0;z-index:0;opacity:.4}
+#star-canvas{position:fixed;inset:0;z-index:1;pointer-events:none}
+.screen{display:none;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
+.screen.active{display:flex;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.container{width:100%;max-width:520px;margin:auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;backdrop-filter:blur(8px)}
+h1{font-size:2rem;font-weight:800;text-align:center;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+h2{font-size:1.1rem;color:var(--dim);text-align:center;margin-bottom:16px;font-weight:500}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:.8rem;color:var(--dim);margin-bottom:4px}
+.input{width:100%;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:1rem;outline:none;transition:border .2s}
+.input:focus{border-color:var(--accent)}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;color:#fff}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(68,136,255,.3)}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-sm{padding:10px 16px;width:auto;font-size:.85rem}
+.btn-icon{width:44px;height:44px;padding:0;border-radius:12px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:1.2rem;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;justify-content:center}
+.btn-icon:hover{background:var(--border);transform:scale(1.05)}
+.err-msg{color:var(--danger);font-size:.82rem;margin-top:4px;min-height:1.2em}
+.ok-msg{color:var(--accent2);font-size:.82rem;margin-top:4px;min-height:1.2em}
+.auth-tabs{display:flex;gap:8px;margin-bottom:20px}
+.auth-tab{flex:1;padding:10px;text-align:center;border:1px solid var(--border);border-radius:12px;cursor:pointer;color:var(--dim);transition:.2s;background:var(--card)}
+.auth-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.auth-form{display:none}
+.auth-form.active{display:block;animation:fadeIn .25s ease}
+#auth .subtitle{font-size:.75rem;color:var(--dim);text-align:center;margin-bottom:20px;line-height:1.4}
+.menu-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.user-info{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#fff}
+.menu-actions{display:flex;gap:8px}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.topic-btn{padding:12px 6px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:.75rem;font-weight:600;cursor:pointer;transition:.2s;text-align:center;line-height:1.3}
+.topic-btn:hover{background:var(--border);transform:translateY(-1px)}
+.topic-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 16px rgba(68,136,255,.3)}
+.topic-btn .icon{display:block;font-size:1.4rem;margin-bottom:2px}
+.diff-row{display:flex;gap:8px;margin-bottom:16px}
+.diff-btn{flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-weight:600;cursor:pointer;transition:.2s;font-size:.8rem}
+.diff-btn:hover{background:var(--border)}
+.diff-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.time-row{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.time-btn{padding:8px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-weight:600;cursor:pointer;transition:.2s;font-size:.75rem}
+.time-btn:hover{background:var(--border)}
+.time-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.arena-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.player-score{font-size:1.5rem;font-weight:800}
+.player-score .label{font-size:.7rem;color:var(--dim);font-weight:400}
+.timer-wrap{background:var(--card);border-radius:10px;height:8px;overflow:hidden;margin-bottom:16px}
+.timer-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px;transition:width 1s linear;width:100%}
+.timer-bar-fill.urgent{background:linear-gradient(90deg,var(--danger),var(--warn));animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.timer-text{text-align:center;font-size:.85rem;color:var(--dim);margin-bottom:12px}
+.question-box{padding:20px;background:var(--card);border-radius:16px;margin-bottom:16px;min-height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.05rem;line-height:1.6}
+.choices-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.choice-btn{padding:16px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-size:1.1rem;font-weight:700;cursor:pointer;transition:.2s;text-align:center}
+.choice-btn:hover{background:var(--card);transform:scale(1.02);border-color:var(--accent)}
+.choice-btn.correct{background:rgba(0,204,136,.2);border-color:var(--accent2);animation:pop .25s}
+.choice-btn.wrong{background:rgba(255,68,102,.2);border-color:var(--danger);animation:shake .3s}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.combo-display{text-align:center;margin-bottom:12px;font-size:.85rem;color:var(--accent2);font-weight:700;min-height:1.4em}
+.topic-badge{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:20px;width:fit-content;margin-left:auto;margin-right:auto}
+.qb-dogal{border:2px solid #4488ff;box-shadow:0 0 20px rgba(68,136,255,.15)}
+.qb-islem{border:2px solid #ff6644;box-shadow:0 0 20px rgba(255,102,68,.15)}
+.qb-kesir{border:2px solid #aa66ff;box-shadow:0 0 20px rgba(170,102,255,.15)}
+.qb-ondalik{border:2px solid #00ccaa;box-shadow:0 0 20px rgba(0,204,170,.15)}
+.qb-yuzde{border:2px solid #ffaa44;box-shadow:0 0 20px rgba(255,170,68,.15)}
+.qb-veri{border:2px solid #ff4488;box-shadow:0 0 20px rgba(255,68,136,.15)}
+.qb-geometri{border:2px solid #44cc88;box-shadow:0 0 20px rgba(68,204,136,.15)}
+.qb-oruntu{border:2px solid #6688ff;box-shadow:0 0 20px rgba(102,136,255,.15)}
+.qb-problem{border:2px solid #ff6688;box-shadow:0 0 20px rgba(255,102,136,.15)}
+.end-screen{text-align:center}
+.end-screen .big-score{font-size:3.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.end-screen .stats{margin:16px 0;color:var(--dim);font-size:.9rem;line-height:1.8}
+.end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lb-list{max-height:350px;overflow-y:auto}
+.lb-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border)}
+.lb-item:last-child{border-bottom:none}
+.lb-rank{font-weight:800;color:var(--accent);width:30px}
+.lb-name{flex:1;font-weight:600}
+.lb-score{font-weight:700;color:var(--accent2)}
+.lb-empty{text-align:center;color:var(--dim);padding:30px}
+.profile-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px;background:var(--card);border-radius:12px}
+.profile-row .label{color:var(--dim);font-size:.8rem}
+.profile-row .value{font-weight:700;font-size:1.1rem}
+.admin-table{width:100%;border-collapse:collapse;font-size:.7rem;text-align:left}
+.admin-table th{padding:8px 6px;border-bottom:1px solid var(--border);color:var(--dim);font-weight:600}
+.admin-table td{padding:8px 6px;border-bottom:1px solid var(--border)}
+.admin-table tr:last-child td{border-bottom:none}
+.back-btn{margin-bottom:16px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);padding:12px 24px;border-radius:12px;font-size:.9rem;font-weight:600;z-index:100;opacity:0;transition:all .4s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t-success{background:rgba(0,204,136,.9);color:#fff}
+.t-info{background:rgba(68,136,255,.9);color:#fff}
+.t-error{background:rgba(255,68,102,.9);color:#fff}
+.countdown-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7)}
+.countdown-overlay.show{display:flex}
+.countdown-number{font-size:6rem;font-weight:900;color:var(--accent);animation:cdPop .6s}
+@keyframes cdPop{0%{transform:scale(2);opacity:0}50%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.7}}
+.fs-btn{position:fixed;top:12px;right:12px;z-index:100;width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:.6;transition:.2s}
+.fs-btn:hover{opacity:1}
+#auth-form-adm{display:none}
+#auth-form-adm.active{display:block}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.85em}
+.fr-p{font-weight:700;padding:0 6px}
+.fr-b{display:block;width:100%;height:2px;background:var(--accent);margin:2px 0}
+</style>
+</head>
+<body>
+<canvas id="star-canvas"></canvas>
+<div id="bg3d"></div>
+<div class="scanline"></div>
+<button class="fs-btn" id="fs" title="Tam Ekran">⛶</button>
+<div id="toast" class="toast"></div>
+
+<!-- AUTH -->
+<div class="screen active" id="auth">
+<div class="container">
+<div class="card">
+<h1>Matalog</h1>
+<p class="subtitle">Matematik Arenası — 9 Konu × 1000+ Soru</p>
+<div class="auth-tabs">
+<div class="auth-tab active" data-tab="login">Giriş</div>
+<div class="auth-tab" data-tab="register">Kayıt</div>
+</div>
+<div class="auth-form active" id="login-form">
+<div class="form-group"><label>Kullanıcı Adı</label><input class="input" id="li-user" placeholder="Kullanıcı adın" autocomplete="off"></div>
+<div class="form-group"><label>Şifre</label><input class="input" id="li-pass" type="password" placeholder="Şifren"></div>
+<div class="err-msg" id="li-err"></div>
+<button class="btn btn-primary" id="li-btn" style="margin-top:8px">GİRİŞ YAP</button>
+</div>
+<div class="auth-form" id="register-form">
+<div class="form-group"><label>Kullanıcı Adı</label><input class="input" id="re-user" placeholder="En az 2 karakter" autocomplete="off"></div>
+<div class="form-group"><label>Şifre</label><input class="input" id="re-pass" type="password" placeholder="En az 4 karakter"></div>
+<div class="err-msg" id="re-err"></div>
+<div class="ok-msg" id="re-ok"></div>
+<button class="btn btn-primary" id="re-btn" style="margin-top:8px">KAYIT OL</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MENU -->
+<div class="screen" id="menu">
+<div class="container">
+<div class="card">
+<div class="menu-top">
+<div class="user-info">
+<div class="avatar" id="uav">M</div>
+<div><div style="font-weight:700" id="un">Misafir</div><div style="font-size:.7rem;color:var(--dim)" id="utag">Oyuncu</div></div>
+</div>
+<div class="menu-actions">
+<button class="btn-icon" id="mu-btn" title="Profil">👤</button>
+<button class="btn-icon" id="mlb" title="Liderlik">🏆</button>
+<button class="btn-icon" id="mout" title="Çıkış">🚪</button>
+</div>
+</div>
+<h2>Konu Seç</h2>
+<div class="topic-grid" id="topic-grid">
+<button class="topic-btn active" data-topic="dogal"><span class="icon">🔢</span>Doğal Sayılar</button>
+<button class="topic-btn" data-topic="islem"><span class="icon">✖️</span>Dört İşlem</button>
+<button class="topic-btn" data-topic="kesir"><span class="icon">½</span>Kesirler</button>
+<button class="topic-btn" data-topic="ondalik"><span class="icon">🔟</span>Ondalık</button>
+<button class="topic-btn" data-topic="yuzde"><span class="icon">💯</span>Yüzdeler</button>
+<button class="topic-btn" data-topic="veri"><span class="icon">📊</span>Veri & Grafik</button>
+<button class="topic-btn" data-topic="geometri"><span class="icon">📐</span>Geometri</button>
+<button class="topic-btn" data-topic="oruntu"><span class="icon">🔁</span>Örüntüler</button>
+<button class="topic-btn" data-topic="problem"><span class="icon">🧩</span>Problemler</button>
+</div>
+<h2>Zorluk</h2>
+<div class="diff-row">
+<button class="diff-btn active" data-diff="kolay">Kolay</button>
+<button class="diff-btn" data-diff="orta">Orta</button>
+<button class="diff-btn" data-diff="zor">Zor</button>
+</div>
+<h2>Süre</h2>
+<div class="time-row">
+<button class="time-btn" data-time="30">30sn</button>
+<button class="time-btn active" data-time="60">1dk</button>
+<button class="time-btn" data-time="120">2dk</button>
+<button class="time-btn" data-time="300">5dk</button>
+<button class="time-btn" data-time="600">10dk</button>
+<button class="time-btn" data-time="900">15dk</button>
+<button class="time-btn" data-time="1200">20dk</button>
+</div>
+<button class="btn btn-primary" id="startb">BAŞLAT</button>
+</div>
+</div>
+</div>
+
+<!-- ARENA -->
+<div class="screen" id="arena">
+<div class="container" style="max-width:500px">
+<div class="arena-header">
+<button class="btn-icon" id="aq" title="Çık">✕</button>
+<div class="player-score"><span class="label">PUAN</span><br><span id="p1s">0</span></div>
+<div style="text-align:right"><span style="font-size:.7rem;color:var(--dim)">DOĞRU</span><br><span id="cor-count" style="font-weight:700;color:var(--accent2)">0</span></div>
+</div>
+<div class="timer-wrap"><div class="timer-bar-fill" id="tb" style="width:100%"></div></div>
+<div class="timer-text" id="tmr">1:00</div>
+<div class="combo-display" id="combo-dsp"></div>
+<div class="topic-badge" id="topic-badge">🔢 Doğal Sayılar</div>
+<div class="question-box" id="qt">Soru yükleniyor...</div>
+<div class="choices-grid" id="ag"></div>
+</div>
+</div>
+
+<!-- END SCREEN -->
+<div class="screen" id="end">
+<div class="container" style="max-width:420px">
+<div class="card end-screen">
+<div style="font-size:1rem;color:var(--dim);margin-bottom:4px">OYUN BİTTİ</div>
+<div class="big-score" id="final-score">0</div>
+<div class="stats" id="final-stats"></div>
+<div class="end-actions">
+<button class="btn btn-primary btn-sm" id="er">TEKRAR OYNA</button>
+<button class="btn btn-secondary btn-sm" id="em">MENÜ</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div class="screen" id="profile">
+<div class="container" style="max-width:400px">
+<div class="card">
+<button class="btn btn-secondary btn-sm back-btn" id="pfb">← Geri</button>
+<h2>Profil</h2>
+<div class="profile-row"><div><div class="label">Kullanıcı</div><div class="value" id="pf-user"></div></div></div>
+<div class="profile-row"><div><div class="label">Oyun Sayısı</div><div class="value" id="pf-games">0</div></div></div>
+<div class="profile-row"><div><div class="label">En İyi Skor</div><div class="value" id="pf-hs">0</div></div></div>
+<div class="profile-row"><div><div class="label">Doğru / Yanlış</div><div class="value" id="pf-cw">0 / 0</div></div></div>
+<div class="form-group"><label>Görünen Ad</label><input class="input" id="pfn" placeholder="Kullanıcı adın"></div>
+<div class="form-group"><label>Tema</label><select class="input" id="pft"><option value="default">Mavi</option><option value="yesil">Yeşil</option><option value="mor">Mor</option><option value="kirmizi">Kırmızı</option><option value="turkuaz">Turkuaz</option></select></div>
+<button class="btn btn-primary" id="pfsv">KAYDET</button>
+</div>
+</div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="screen" id="lb">
+<div class="container" style="max-width:400px">
+<div class="card">
+<button class="btn btn-secondary btn-sm back-btn" id="lbb">← Geri</button>
+<h2>Liderlik Tablosu</h2>
+<div id="lb-list" class="lb-list"></div>
+</div>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="admin">
+<div class="container" style="max-width:600px">
+<div class="card">
+<button class="btn btn-secondary btn-sm back-btn" id="admb">← Çıkış</button>
+<h2>Admin Paneli</h2>
+<div id="adml" class="lb-list"></div>
+</div>
+</div>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="countdown-overlay" id="cd">
+<div class="countdown-number" id="cdn">3</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ===== HELPERS =====
+const $=id=>document.getElementById(id);
+const qs=(s,p)=>(p||document).querySelector(s);
+const qsa=(s,p)=>(p||document).querySelectorAll(s);
+const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+const shuffle=([...a])=>{for(let b=a.length;b;){const i=Math.floor(Math.random()*b--);[a[b],a[i]]=[a[i],a[b]]}return a};
+const toast=(msg,t)=>{const el=$('toast');el.textContent=msg;el.className='toast t-'+(t||'info');el.classList.add('show');clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove('show'),2200)};
+
+// ===== AUDIO =====
+let actx;
+function initA(){if(!actx)try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function tone(f,d,t,v){try{initA();if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type=t||'square';o.frequency.value=f;g.gain.value=v||0.08;g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+(d||0.1));o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||0.1))}catch(e){}}
+const sfx={cor:()=>{tone(523,0.1);setTimeout(()=>tone(659,0.1),80);setTimeout(()=>tone(784,0.15),160)},wr:()=>tone(200,0.15,'sawtooth',0,0.06),go:()=>{tone(660,0.1,'sine',0,0.07);setTimeout(()=>tone(880,0.15,'sine',0,0.07),100)},end:()=>{tone(440,0.15,'sine',0,0.06);setTimeout(()=>tone(350,0.2,'sine',0,0.05),150)},cnt:()=>tone(440,0.08,'sine',0,0.05)};
+
+// ===== DB =====
+const DB={load(){try{return JSON.parse(localStorage.getItem('mdb')||'{"u":{},"lb":[]}')}catch{return{u:{},lb:[]}}},save(d){localStorage.setItem('mdb',JSON.stringify(d))},getCur(){try{return JSON.parse(localStorage.getItem('mcur'))}catch{return null}},setCur(u){localStorage.setItem('mcur',JSON.stringify(u))}};
+
+// ===== STATE =====
+const G={user:null,topic:'dogal',diff:'kolay',score:0,combo:0,cor:0,wr:0,tot:0,tl:60,mt:60,run:false,ti:null,pool:[],qIdx:0};
+const topicMeta={dogal:{icon:'🔢',color:'#4488ff',label:'Doğal Sayılar'},islem:{icon:'✖️',color:'#ff6644',label:'Dört İşlem'},kesir:{icon:'½',color:'#aa66ff',label:'Kesirler'},ondalik:{icon:'🔟',color:'#00ccaa',label:'Ondalık'},yuzde:{icon:'💯',color:'#ffaa44',label:'Yüzdeler'},veri:{icon:'📊',color:'#ff4488',label:'Veri & Grafik'},geometri:{icon:'📐',color:'#44cc88',label:'Geometri'},oruntu:{icon:'🔁',color:'#6688ff',label:'Örüntüler'},problem:{icon:'🧩',color:'#ff6688',label:'Problemler'}};
+
+// ===== QUESTION GENERATORS =====
+const genPool={
+dogal:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+const t=rand(0,1);
+if(diff==='kolay'){
+let q;
+if(t===0){const a=rand(10,999),b=rand(10,999);q={q:`${a} + ${b} = ?`,a:a+b}}
+else{const c=rand(100,999),d=rand(1,99);q={q:`${c} − ${d} = ?`,a:c-d}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}else if(diff==='orta'){
+let q;
+if(t===0){const a=rand(1000,99999),b=rand(1000,99999);q={q:`${fmtN(a)} + ${fmtN(b)} = ?`,a:a+b}}
+else{const c=rand(10000,99999),d=rand(1000,c-1);q={q:`${fmtN(c)} − ${fmtN(d)} = ?`,a:c-d}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}else{
+let q;
+if(t===0){const a=rand(100000,9999999),b=rand(100000,9999999);q={q:`${fmtN(a)} + ${fmtN(b)} = ?`,a:a+b}}
+else{const c=rand(500000,9999999),d=rand(100000,c-1);q={q:`${fmtN(c)} − ${fmtN(d)} = ?`,a:c-d}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}}
+return pool;
+},
+islem:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+const types=['topla','cikar','carp','bol','islem'];
+const t=types[rand(0,diff==='kolay'?3:diff==='orta'?4:4)];
+if(diff==='kolay'){
+let q;
+if(t==='topla'){const a=rand(10,99),b=rand(10,99);q={q:`${a} + ${b} = ?`,a:a+b}}
+else if(t==='cikar'){const c=rand(50,99),d=rand(1,c-1);q={q:`${c} − ${d} = ?`,a:c-d}}
+else if(t==='carp'){const e=rand(2,9),f=rand(2,9);q={q:`${e} × ${f} = ?`,a:e*f}}
+else{const g=rand(2,9),h=g*rand(2,12);q={q:`${h} ÷ ${g} = ?`,a:h/g}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}else if(diff==='orta'){
+let q;
+if(t==='topla'){const a=rand(100,999),b=rand(100,999);q={q:`${a} + ${b} = ?`,a:a+b}}
+else if(t==='cikar'){const c=rand(100,999),d=rand(50,c-1);q={q:`${c} − ${d} = ?`,a:c-d}}
+else if(t==='carp'){const e=rand(12,49),f=rand(12,49);q={q:`${e} × ${f} = ?`,a:e*f}}
+else if(t==='bol'){const g=rand(12,49),h=g*rand(12,49);q={q:`${h} ÷ ${g} = ?`,a:h/g}}
+else{const m=rand(2,9),n=rand(10,99),p=rand(2,9);q={q:`${m} × ${n} − ${p} = ?`,a:m*n-p}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}else{
+let q;
+if(t==='topla'){const a=rand(1000,99999),b=rand(1000,99999);q={q:`${fmtN(a)} + ${fmtN(b)} = ?`,a:a+b}}
+else if(t==='cikar'){const c=rand(1000,99999),d=rand(500,c-1);q={q:`${fmtN(c)} − ${fmtN(d)} = ?`,a:c-d}}
+else if(t==='carp'){const e=rand(50,999),f=rand(50,999);q={q:`${fmtN(e)} × ${fmtN(f)} = ?`,a:e*f}}
+else if(t==='bol'){const g=rand(12,99),h=g*rand(50,999);q={q:`${fmtN(h)} ÷ ${g} = ?`,a:h/g}}
+else{const m=rand(2,9),n=rand(10,99),p=rand(2,9),r=rand(2,9);q={q:`${m} × (${n} − ${p}) + ${r} = ?`,a:m*(n-p)+r}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}}
+return pool;
+},
+kesir:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+if(diff==='kolay'){
+const t=rand(0,1);let q;
+if(t===0){const p=rand(1,9),pay=rand(p+1,15);q={q:`${fr(p,pay)} kesrinin payı kaçtır?`,a:p}}
+else{const pay=rand(3,12),p1=rand(1,pay-2),p2=rand(1,pay-p1-1);q={q:`${fr(p1,pay)} + ${fr(p2,pay)} = ?<br>Sonucun payı kaçtır?`,a:p1+p2}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}else if(diff==='orta'){
+const t=rand(0,1);let q;
+if(t===0){const p3=rand(1,6),pay3=rand(2,7),p4=rand(1,6),pay4=rand(2,7);q={q:`Hangi kesir daha büyük?<br>${fr(p3,pay3)} &nbsp;ve&nbsp; ${fr(p4,pay4)}<br><b>1</b>=Birinci &nbsp; <b>2</b>=İkinci`,a:p3/pay3>p4/pay4?1:2}}
+else{const g=rand(2,5),ps=rand(1,6),pays=rand(ps+1,8);q={q:`${fr(ps,pays)} kesrini ${g} ile genişletin.<br>Genişlemiş kesrin payı kaçtır?`,a:ps*g}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}else{
+const t=rand(0,1);let q;
+if(t===0){const t2=rand(2,5),p5=rand(1,8),pay5=rand(2,9);q={q:`${t2} ${fr(p5,pay5)} tam sayılı kesrini<br>bileşik kesre çevirin. Payı kaçtır?`,a:t2*pay5+p5}}
+else{const pay6=rand(3,9),p6=rand(pay6+1,pay6*5-1);q={q:`${fr(p6,pay6)} bileşik kesrini<br>tam sayılıya çevirin. Tam kısmı kaçtır?`,a:Math.floor(p6/pay6)}}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}}
+return pool;
+},
+ondalik:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+const t=rand(0,1);let q;
+if(diff==='kolay'){
+if(t===0){const t2=rand(0,99),d2=rand(1,9);q={q:`${t2}.${d2} sayısının onda birler basamağı kaçtır?`,a:d2}}
+else{const p=rand(1,9);q={q:`${fr(p,10)} kesrini ondalık yazın.`,a:p/10}}
+}else if(diff==='orta'){
+if(t===0){const a=Math.round(rand(10,999)/10*10)/10,b=Math.round(rand(10,999)/10*10)/10;q={q:`${a.toFixed(1)} + ${b.toFixed(1)} = ?`,a:Math.round((a+b)*10)/10}}
+else{const t2=rand(1,99),d1=rand(1,9),d2=rand(1,9);q={q:`${t2}.${d1}${d2} sayısının yüzde birler basamağı kaçtır?`,a:d2}}
+}else{
+if(t===0){const a=Math.round(rand(50,999)/10*10)/10,b=Math.round(rand(10,Math.floor(a*10-1))/10*10)/10;q={q:`${a.toFixed(1)} − ${b.toFixed(1)} = ?<br>Sonucu onda birler basamağına yuvarlayın.`,a:Math.round((a-b)*10)/10}}
+else{const p=rand(1,99);q={q:`${fr(p,100)} kesrini ondalık yazın.`,a:p/100}}
+}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}
+return pool;
+},
+yuzde:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+const t=rand(0,2);let q;
+const n=rand(5,50)*10;
+const a=rand(5,30)*10,k=rand(5,25);
+if(diff==='kolay'){
+if(t===0)q={q:`${n}'in %10'u kaçtır?`,a:n/10};
+else if(t===1)q={q:`${n}'in %50'si kaçtır?`,a:n/2};
+else q={q:`${n}'in %25'i kaçtır?`,a:n/4};
+}else if(diff==='orta'){
+if(t===0)q={q:`${n}'in %20'si kaçtır?`,a:n/5};
+else if(t===1)q={q:`${n}'in %30'u kaçtır?`,a:Math.round(n*0.3)};
+else q={q:`${a}'nın %${k}'si kaçtır?`,a:Math.round(a*k/100)};
+}else{
+const b=rand(5,20)*10;
+if(t===0)q={q:`${n}'in %15'i kaçtır?`,a:Math.round(n*0.15)};
+else if(t===1)q={q:`${n}'nın %80'i kaçtır?`,a:Math.round(n*0.8)};
+else q={q:`${n}'nın %10'u ile ${b}'nin %20'sinin toplamı kaçtır?`,a:n/10+b/5};
+}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}
+return pool;
+},
+veri:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+const t=rand(0,1);let q;
+const a=rand(1,9)*2,b=rand(1,9)*2,c=rand(1,9)*2;
+const d=rand(1,9),e=rand(1,9),f=rand(1,9);
+if(diff==='kolay'){
+if(t===0)q={q:`${a}, ${b}, ${c} sayılarının ortalaması kaçtır?`,a:Math.round((a+b+c)/3)};
+else q={q:`${a-1}, ${a}, ${a+1} sayılarının ortancası (medyan) kaçtır?`,a:a};
+}else if(diff==='orta'){
+if(t===0)q={q:`${d}, ${e}, ${f} sayılarını sıralayın. En büyüğü kaçtır?`,a:Math.max(d,e,f)};
+else q={q:`${a}, ${b}, ${c} verilerinde tekrar eden sayı var mı?<br><b>1</b>=Evet &nbsp; <b>2</b>=Hayır`,a:a===b||b===c||a===c?1:2};
+}else{
+if(t===0){const x=rand(10,99),y=rand(10,99),z=rand(10,99);q={q:`${x}, ${y}, ${z} sayılarını sıralayın. Ortadaki (medyan) kaçtır?`,a:[x,y,z].sort((p,q)=>p-q)[1]}}
+else q={q:`${d}, ${e}, ${d} verilerinin modu (en çok tekrar eden) kaçtır?`,a:d};
+}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}
+return pool;
+},
+geometri:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+const t=rand(0,1);let q;
+const k=rand(5,25),u=rand(4,24);
+if(diff==='kolay'){
+if(t===0)q={q:`Kenarı ${k} birim olan karenin çevresi kaç birimdir?`,a:k*4};
+else q={q:`Kenarı ${k} birim olan karenin alanı kaç birimkaredir?`,a:k*k};
+}else if(diff==='orta'){
+if(t===0)q={q:`${k}×${u} boyutlarındaki dikdörtgenin alanı kaç birimkaredir?`,a:k*u};
+else{const v=rand(30,150);q={q:`Bütünleri ${v}° olan açının ölçüsü kaç derecedir?`,a:180-v}}
+}else{
+if(t===0){const a=rand(3,10);q={q:`Bir ayrıtı ${a} birim olan küpün hacmi kaç birimküptür?`,a:a*a*a}}
+else{const x=rand(2,9),y=rand(2,9),z=rand(2,9);q={q:`${x}×${y}×${z} boyutlarındaki dikdörtgen prizmanın hacmi kaç birimküptür?`,a:x*y*z}}
+}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}
+return pool;
+},
+oruntu:(diff)=>{
+const pool=[];
+const seen=new Set();
+for(let i=0;i<200;i++){
+const t=rand(0,1);let q;
+const s=rand(5,50),a=rand(3,15),t2=rand(3,8);
+if(diff==='kolay'){
+if(t===0)q={q:`${s}, ${s+a}, ${s+2*a}, ? örüntüsünde soru işareti kaçtır?`,a:s+3*a};
+else q={q:`İlk terimi ${s}, artış miktarı ${a} olan örüntünün ${t2}. terimi kaçtır?`,a:s+(t2-1)*a};
+}else if(diff==='orta'){
+if(t===0){const s2=rand(30,200),a2=rand(3,30);q={q:`${s2}, ${s2-a2}, ${s2-2*a2}, ? azalan örüntüsünde soru işareti kaçtır?`,a:s2-3*a2}}
+else q={q:`İlk terimi ${s}, artış miktarı ${a} olan örüntünün 10. terimi kaçtır?`,a:s+9*a};
+}else{
+if(t===0){const s3=rand(1,5),r3=rand(2,5),t3=rand(3,6);q={q:`${s3}, ${s3*r3}, ${s3*r3*r3}, ... geometrik örüntüsünde ${t3}. terim kaçtır?`,a:s3*Math.pow(r3,t3-1)}}
+else{const s4=rand(10,100),a4=rand(3,12);q={q:`${s4}, ${s4-a4}, ${s4-2*a4}, ... örüntüsünde ortak fark kaçtır?`,a:-a4}}
+}
+const key=q.q;if(!seen.has(key)){seen.add(key);pool.push(q)}
+}
+return pool;
+},
+problem:(diff)=>{
+const pool=[];
+const seen=new Set();
+const p1=[
+{type:0,st:0,fn:(d)=>{const a=rand(100,500),b=rand(100,500);return{q:`Bir okulda ${a} kız, ${b} erkek öğrenci vardır. Toplam öğrenci sayısı kaçtır?`,a:a+b}}},
+{type:0,st:1,fn:(d)=>{const a=rand(8,20),b=rand(5,a-3);return{q:`Bir çiftlikte ${a} koyun ve ${b} inek vardır. Toplam hayvan sayısı kaçtır?`,a:a+b}}},
+{type:0,st:2,fn:(d)=>{const a=rand(10,50),b=rand(5,30);return{q:`Ali'nin ${a} TL'si vardır. Babası ${b} TL verirse Ali'nin toplam kaç TL'si olur?`,a:a+b}}},
+{type:0,st:3,fn:(d)=>{const a=rand(15,60),b=rand(10,40);return{q:`Bir otobüste ${a} yolcu vardır. Durakta ${b} yolcu binerse otobüsteki toplam yolcu sayısı kaç olur?`,a:a+b}}},
+{type:0,st:4,fn:(d)=>{const a=rand(50,200),b=rand(50,200);return{q:`Bir manav ${a} kg elma ve ${b} kg portakal satmıştır. Toplam kaç kg meyve satmıştır?`,a:a+b}}},
+{type:1,st:0,fn:(d)=>{const a=rand(200,1000),b=rand(50,a-50);return{q:`Bir kütüphanede ${a} kitap vardır. ${b} kitap ödünç verilirse geriye kaç kitap kalır?`,a:a-b}}},
+{type:1,st:1,fn:(d)=>{const a=rand(50,200),b=rand(10,a-10);return{q:`${a} sayfalık bir kitabın ${b} sayfasını okuyan öğrencinin okumadığı kaç sayfa kalmıştır?`,a:a-b}}},
+{type:1,st:2,fn:(d)=>{const a=rand(30,100),b=rand(5,a-5);return{q:`Bir sepette ${a} yumurta vardır. ${b} yumurta kırılırsa sağlam kaç yumurta kalır?`,a:a-b}}},
+{type:1,st:3,fn:(d)=>{const a=rand(100,500),b=rand(30,a-30);return{q:`${a} TL'si olan bir kişi ${b} TL harcarsa geriye kaç TL'si kalır?`,a:a-b}}},
+{type:1,st:4,fn:(d)=>{const a=rand(40,150),b=rand(10,a-10);return{q:`Bir fırında ${a} ekmek yapılmıştır. ${b} ekmek satılırsa geriye kaç ekmek kalır?`,a:a-b}}},
+{type:2,st:0,fn:(d)=>{const a=rand(3,9),b=rand(4,12);return{q:`Her gün ${a} sayfa kitap okuyan bir öğrenci ${b} günde toplam kaç sayfa okur?`,a:a*b}}},
+{type:2,st:1,fn:(d)=>{const a=rand(4,10),b=rand(6,20);return{q:`Bir sırada ${a} koltuk vardır. ${b} sıra olan salonda toplam kaç koltuk vardır?`,a:a*b}}},
+{type:2,st:2,fn:(d)=>{const a=rand(3,9),b=rand(5,15);return{q:`Günde ${a} TL biriktiren bir çocuk ${b} günde toplam kaç TL biriktirir?`,a:a*b}}},
+{type:2,st:3,fn:(d)=>{const a=rand(6,15),b=rand(10,30);return{q:`Bir sınıfta ${a} sıra, her sırada ${b} öğrenci oturursa toplam kaç öğrenci vardır?`,a:a*b}}},
+{type:2,st:4,fn:(d)=>{const a=rand(5,12),b=rand(20,60);return{q:`Haftada ${a} TL harçlık alan çocuk ${b} haftada kaç TL harçlık alır?`,a:a*b}}},
+{type:3,st:0,fn:(d)=>{const a=rand(4,10),b=rand(12,60);return{q:`${b} cevizi ${a} arkadaş eşit paylaşırsa her birine kaç ceviz düşer?`,a:Math.floor(b/a)}}},
+{type:3,st:1,fn:(d)=>{const a=rand(3,8),b=a*rand(10,30);return{q:`${b} TL, ${a} kardeşe eşit paylaştırılırsa her birine kaç TL düşer?`,a:b/a}}},
+{type:3,st:2,fn:(d)=>{const a=rand(4,10),b=a*rand(8,20);return{q:`${b} kg elma ${a} kasaya eşit konulursa her kasada kaç kg elma olur?`,a:b/a}}},
+{type:3,st:3,fn:(d)=>{const a=rand(3,9),b=a*rand(5,15);return{q:`${b} öğrenci ${a} gruba eşit ayrılırsa her grupta kaç öğrenci olur?`,a:b/a}}},
+{type:3,st:4,fn:(d)=>{const a=rand(5,12),b=a*rand(6,20);return{q:`${b} litre süt ${a} şişeye eşit doldurulursa her şişede kaç litre süt olur?`,a:b/a}}},
+];
+const p2=[
+{type:0,st:0,fn:(d)=>{const a=rand(30,90),b=rand(20,a-10);return{q:`Bir otobüste ${a} yolcu vardır. ${b} yolcu iner, ${a-b} yolcu binerse kaç yolcu olur?`,a:(a-b)+(a-b)}}},
+{type:0,st:1,fn:(d)=>{const y=rand(8,12),e=rand(25,40);return{q:`Ali ${y} yaşındadır. Babası Ali'den ${e} yaş büyüktür. Yaşları toplamı kaçtır?`,a:y+y+e}}},
+{type:0,st:2,fn:(d)=>{const a=rand(6,15),b=rand(4,a-3);return{q:`Bir kutuda ${a} kırmızı, ${b} mavi bilye vardır. Toplam bilye sayısı kaçtır?`,a:a+b}}},
+{type:0,st:3,fn:(d)=>{const a=rand(20,80),b=rand(15,a-10);return{q:`Bir okulda ${a} erkek, ${b} kız öğrenci vardır. Toplam öğrenci sayısı kaçtır?`,a:a+b}}},
+{type:0,st:4,fn:(d)=>{const a=rand(5,15),b=rand(8,30);return{q:`Bir akvaryumda ${a} sarı, ${b} kırmızı balık vardır. Toplam balık sayısı kaçtır?`,a:a+b}}},
+{type:1,st:0,fn:(d)=>{const a=rand(500,3000),b=rand(100,a-100);return{q:`Bir manav ${a} kg meyvenin ${b} kg'ını satmıştır. Kalan meyve kaç kg'dır?`,a:a-b}}},
+{type:1,st:1,fn:(d)=>{const a=rand(200,1000),b=rand(50,a-50);return{q:`${a} bilyenin ${b} tanesi kırmızı, gerisi mavidir. Mavi bilye sayısı kaçtır?`,a:a-b}}},
+{type:1,st:2,fn:(d)=>{const a=rand(100,500),b=rand(30,a-30),c=rand(10,b-5);return{q:`${a} TL'nin ${b} TL'si ile ayakkabı, ${c} TL'si ile çanta alınırsa kaç TL kalır?`,a:a-b-c}}},
+{type:1,st:3,fn:(d)=>{const a=rand(300,1500),b=rand(100,a-100);return{q:`Bir depoda ${a} litre su vardır. ${b} litre su kullanılırsa depoda kaç litre su kalır?`,a:a-b}}},
+{type:1,st:4,fn:(d)=>{const a=rand(50,200),b=rand(15,a-15);return{q:`${a} yumurtanın ${b} tanesi kırılırsa sağlam kaç yumurta kalır?`,a:a-b}}},
+{type:2,st:0,fn:(d)=>{const a=rand(6,15),b=rand(10,30);return{q:`${a} sıralı bir sınıfta her sırada ${b} öğrenci oturursa toplam kaç öğrenci vardır?`,a:a*b}}},
+{type:2,st:1,fn:(d)=>{const a=rand(4,12),b=rand(3,9);return{q:`Günde ${a} litre süt veren inek ${b} günde kaç litre süt verir?`,a:a*b}}},
+{type:2,st:2,fn:(d)=>{const a=rand(5,15),b=rand(20,60);return{q:`Haftada ${a} TL harçlık alan çocuk ${b} haftada kaç TL alır?`,a:a*b}}},
+{type:2,st:3,fn:(d)=>{const a=rand(3,8),b=rand(30,100);return{q:`${a} katlı bir apartmanın her katında ${b} daire varsa toplam kaç daire vardır?`,a:a*b}}},
+{type:2,st:4,fn:(d)=>{const a=rand(4,10),b=rand(15,50);return{q:`Bir kolide ${a} kutu, her kutuda ${b} kalem varsa kolide kaç kalem vardır?`,a:a*b}}},
+{type:3,st:0,fn:(d)=>{const a=rand(4,12),b=rand(3,8);return{q:`${a*b} kalem ${a} arkadaşa eşit paylaştırılırsa her birine kaç kalem düşer?`,a:b}}},
+{type:3,st:1,fn:(d)=>{const a=rand(5,15),b=rand(6,20);return{q:`${a*b} TL ${a} kişiye eşit paylaştırılırsa her birine kaç TL düşer?`,a:b}}},
+{type:3,st:2,fn:(d)=>{const a=rand(3,8),b=rand(15,40);return{q:`${a*b} kg odun ${a} haftada eşit yakılırsa haftada kaç kg odun yakılır?`,a:b}}},
+{type:3,st:3,fn:(d)=>{const a=rand(6,18),b=rand(4,12);return{q:`${a*b} metre ip ${a} eşit parçaya bölünürse her parça kaç metre olur?`,a:b}}},
+{type:3,st:4,fn:(d)=>{const a=rand(4,10),b=rand(5,15);return{q:`${a*b} sayfa fotoğraf ${a} albüme eşit koyulursa her albümde kaç sayfa olur?`,a:b}}},
+];
+const p3=[
+{type:0,st:0,fn:(d)=>{const d2=rand(10,50),e=rand(6,15);return{q:`${d2} TL'si olan çocuk haftada ${e} TL biriktirirse 4 hafta sonunda kaç TL'si olur?`,a:d2+e*4}}},
+{type:0,st:1,fn:(d)=>{const a=rand(15,60),b=rand(10,a-5),c=rand(5,b-3);return{q:`Bir okulda ${a} öğretmen vardır. ${b} öğretmen kadın, ${c} öğretmen matematikçidir. Erkek öğretmen sayısı kaçtır?`,a:a-b}}},
+{type:0,st:2,fn:(d)=>{const a=rand(50,200),b=rand(20,a-20);return{q:`Ali'nin ${a} pulu vardır. ${b} pulunu arkadaşına verir, ${a-b+15} pul daha alırsa kaç pulu olur?`,a:a-b+(a-b+15)}}},
+{type:0,st:3,fn:(d)=>{const a=rand(5,15),b=rand(3,a-2),c=rand(8,25);return{q:`Bir çiftlikte ${a} at, ${b} eşek vardır. Her hayvan günde ${c} kg ot yerse toplam kaç kg ot yer?`,a:(a+b)*c}}},
+{type:0,st:4,fn:(d)=>{const a=rand(30,100),b=rand(5,a-10),c=rand(3,10);return{q:`Bir sınıfta ${a} öğrenci vardır. ${b} öğrenci gözlüklüdür. Gözlüksüzler ${c} gruba ayrılırsa her grupta kaç kişi olur?`,a:Math.floor((a-b)/c)}}},
+{type:1,st:0,fn:(d)=>{const a=rand(100,500),b=rand(3,9),c=rand(50,a-50);return{q:`Bir pastanede ${a} poğaça yapılmıştır. ${c} tanesi satıldıktan sonra kalanlar ${b} tepsiye eşit koyulursa her tepside kaç poğaça olur?`,a:Math.floor((a-c)/b)}}},
+{type:1,st:1,fn:(d)=>{const a=rand(200,800),b=rand(50,a-100),c=rand(4,10);return{q:`${a} kg kömürün ${b} kg'ı kullanılır. Kalanı ${c} kg'lık torbalara koyarsak kaç torba gerekir?`,a:Math.floor((a-b)/c)}}},
+{type:1,st:2,fn:(d)=>{const a=rand(100,400),b=rand(2,6),c=rand(20,80);return{q:`Bir terzi ${a} metre kumaşın ${c} metresini kullanır. Kalanı ${b} eşit parçaya bölerse her parça kaç metre olur?`,a:Math.floor((a-c)/b)}}},
+{type:1,st:3,fn:(d)=>{const a=rand(200,600),b=rand(3,8),c=rand(50,a-100);return{q:`${a} lt zeytinyağının ${c} lt'si satılır. Kalanı ${b} lt'lik şişelere doldurulursa kaç şişe gerekir?`,a:Math.floor((a-c)/b)}}},
+{type:1,st:4,fn:(d)=>{const a=rand(100,500),b=rand(2,5),c=rand(30,a-50);return{q:`${a} metre yolun ${c} metresi asfaltlanır. Kalan yol ${b} günde eşit miktarda asfaltlanırsa günde kaç metre yol asfaltlanır?`,a:Math.floor((a-c)/b)}}},
+{type:2,st:0,fn:(d)=>{const a=rand(4,12),b=rand(50,200);return{q:`Bir okul ${a} sınıftan oluşur. Her sınıfta ${b} öğrenci varsa toplam öğrenci sayısı kaçtır?`,a:a*b}}},
+{type:2,st:1,fn:(d)=>{const a=rand(5,15),b=rand(10,30);return{q:`Bir sinemada ${a} sıra, her sırada ${b} koltuk. Toplam kapasite kaçtır?`,a:a*b}}},
+{type:2,st:2,fn:(d)=>{const a=rand(20,60),b=rand(3,8);return{q:`Günde ${a} ağaç diken ekip ${b} günde kaç ağaç diker?`,a:a*b}}},
+{type:2,st:3,fn:(d)=>{const a=rand(6,18),b=rand(10,40);return{q:`Her pakette ${a} bisküvi vardır. ${b} pakette kaç bisküvi vardır?`,a:a*b}}},
+{type:2,st:4,fn:(d)=>{const a=rand(3,9),b=rand(30,90);return{q:`Bir ağaçta ${a} dal, her dalda ${b} yaprak varsa toplam kaç yaprak vardır?`,a:a*b}}},
+{type:3,st:0,fn:(d)=>{const a=rand(8,20),b=rand(3,a-3),c=rand(15,60);return{q:`Çiftlikte ${a} koyun, ${b} inek var. Her hayvan ${c} kg yem yerse günlük toplam yem kaç kg?`,a:(a+b)*c}}},
+{type:3,st:1,fn:(d)=>{const a=rand(5,15),b=rand(10,30);return{q:`${a*b} bilye ${a} arkadaşa eşit paylaştırılırsa her birine kaç bilye düşer?`,a:b}}},
+{type:3,st:2,fn:(d)=>{const a=rand(4,10),b=rand(3,9);return{q:`${a*b} metre yol ${a} günde eşit yürünürse günde kaç metre yürünür?`,a:b}}},
+{type:3,st:3,fn:(d)=>{const a=rand(5,12),b=rand(6,15);return{q:`${a*b} TL kira ${a} arkadaş eşit öderse kişi başı kaç TL?`,a:b}}},
+{type:3,st:4,fn:(d)=>{const a=rand(6,15),b=rand(8,20);return{q:`${a*b} kg buğday ${a} çuvala eşit koyulursa her çuvalda kaç kg buğday olur?`,a:b}}},
+];
+const patterns=diff==='kolay'?p1:diff==='orta'?p2:p3;
+shuffle(patterns);
+for(const p of patterns){
+const key=p.type+'-'+p.st;
+if(!seen.has(key)){const q=p.fn();if(q){seen.add(key);pool.push(q)}}
+}
+return pool;
+}
+};
+
+function fmtN(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function fr(p,pay){return'<span class=fr><span class=fr-p>'+p+'</span><span class=fr-b></span><span class=fr-p>'+pay+'</span></span>'}
+function genC(correct,n){
+const s=new Set([correct]);
+if(!Number.isFinite(correct)||isNaN(correct))return[0,1,2,3];
+const mag=Math.max(1,Math.abs(correct));
+const steps=mag<20?[2,3,5,10,15]:mag<100?[5,10,15,20,25,50]:mag<1000?[10,25,50,100,150,200,500]:[100,250,500,1000,2500,5000,10000];
+shuffle(steps);
+for(const step of steps){
+if(s.size>=n)break;
+[1,-1].forEach(sign=>{
+const v=correct+sign*step;
+if(v>=0&&v<1e6)s.add(Math.round(v*10)/10);
+});
+}
+while(s.size<n){
+const v=Math.round(correct*(0.3+Math.random()*1.4)*10)/10;
+if(v>=0&&v<1e6&&Number.isFinite(v))s.add(v);
+}
+return shuffle([...s].slice(0,n));
+}
+
+// ===== AUTH =====
+qsa('.auth-tab').forEach(t=>t.addEventListener('click',()=>{
+qsa('.auth-tab,.auth-form').forEach(e=>e.classList.remove('active'));
+t.classList.add('active');
+$(t.dataset.tab+'-form').classList.add('active');
+}));
+
+$('li-btn').addEventListener('click',()=>{
+const u=$('li-user').value.trim(),p=$('li-pass').value.trim(),er=$('li-err');
+if(!u||!p){er.textContent='Kullanıcı adı ve şifre gerekli';return}
+if(u==='admin'&&p==='2546'){
+G.admin=true;G.user={n:'admin'};showS('admin');renderAdmin();er.textContent='';return;
+}
+const db=DB.load();
+if(db.u[u]&&db.u[u].p===p){
+G.user={...db.u[u],n:u};DB.setCur(G.user);enterM();er.textContent='';
+}else if(db.u[u]){er.textContent='Hatalı şifre'}
+else{er.textContent='Kullanıcı bulunamadı'}
+});
+
+$('re-btn').addEventListener('click',()=>{
+const u=$('re-user').value.trim(),p=$('re-pass').value.trim(),er=$('re-err'),ok=$('re-ok');
+ok.textContent='';er.textContent='';
+if(!u||u.length<2){er.textContent='Kullanıcı adı en az 2 karakter';return}
+if(p.length<4){er.textContent='Şifre en az 4 karakter';return}
+const db=DB.load();
+if(db.u[u]){er.textContent='Bu kullanıcı adı alınmış';return}
+db.u[u]={p:p,st:{g:0,c:0,w:0,hs:0,mc:0}};
+DB.save(db);
+G.user={...db.u[u],n:u};
+DB.setCur(G.user);
+ok.textContent='Kayıt başarılı!';
+enterM();
+});
+
+function enterM(){
+$('auth').classList.remove('active');
+const u=G.user;
+$('un').textContent=u.n;
+$('uav').textContent=u.n.charAt(0).toUpperCase();
+if(u.t&&u.t!=='default')document.body.className='theme-'+u.t;
+else document.body.className='';
+$('menu').classList.add('active');
+}
+
+// ===== MENU =====
+qsa('[data-topic]').forEach(b=>b.addEventListener('click',()=>{
+qsa('[data-topic]').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+G.topic=b.dataset.topic;
+}));
+qsa('[data-diff]').forEach(b=>b.addEventListener('click',()=>{
+qsa('[data-diff]').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+G.diff=b.dataset.diff;
+}));
+qsa('[data-time]').forEach(b=>b.addEventListener('click',()=>{
+qsa('[data-time]').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+G.time=parseInt(b.dataset.time);
+}));
+
+$('mu-btn').addEventListener('click',()=>showS('profile'));
+$('mlb').addEventListener('click',()=>{renderLB();showS('lb')});
+$('mout').addEventListener('click',()=>{
+G.user=null;localStorage.removeItem('mcur');document.body.className='';showS('auth')
+});
+$('pfb').addEventListener('click',()=>showS('menu'));
+$('lbb').addEventListener('click',()=>showS('menu'));
+$('pfsv').addEventListener('click',()=>{
+const n=$('pfn').value.trim(),t=$('pft').value;
+if(!n||!G.user)return;
+const db=DB.load();
+if(db.u[G.user.n]){
+db.u[G.user.n].name=n;db.u[G.user.n].t=t;
+DB.save(db);
+G.user.n=n;G.user.t=t;
+DB.setCur(G.user);
+$('un').textContent=n;$('uav').textContent=n.charAt(0).toUpperCase();
+if(t!=='default')document.body.className='theme-'+t;
+else document.body.className='';
+}
+toast('Kaydedildi','success');
+});
+$('startb').addEventListener('click',startA);
+$('er').addEventListener('click',startA);
+$('em').addEventListener('click',()=>{showS('menu')});
+$('aq').addEventListener('click',()=>{
+if(confirm('Çıkmak istediğine emin misin?')){
+G.run=false;clearInterval(G.ti);showS('menu');
+}
+});
+$('admb').addEventListener('click',()=>{G.admin=false;G.user=null;showS('auth')});
+
+function showS(id){
+qsa('.screen').forEach(s=>s.classList.remove('active'));
+$(id).classList.add('active');
+if(id==='profile')renderP();
+if(id==='lb')renderLB();
+if(id==='admin')renderAdmin();
+}
+
+// ===== ADMIN =====
+function renderAdmin(){
+const db=DB.load();
+const names=Object.keys(db.u);
+const l=$('adml');
+if(!names.length){l.innerHTML='<div class="lb-empty">Kayıtlı kullanıcı yok</div>';return}
+let h='<table class="admin-table"><thead><tr><th>#</th><th>Kullanıcı</th><th>Şifre</th><th>Oyun</th><th>En İyi</th><th>Doğru</th><th>Yanlış</th></tr></thead><tbody>';
+names.forEach((n,i)=>{
+const u=db.u[n];
+h+='<tr><td>'+(i+1)+'</td><td style="font-weight:600">'+(u.name||n)+'</td><td style="font-family:monospace;color:var(--warn)">'+u.p+'</td><td>'+(u.st?.g||0)+'</td><td>'+(u.st?.hs||0)+'</td><td style="color:var(--accent2)">'+(u.st?.c||0)+'</td><td style="color:var(--danger)">'+(u.st?.w||0)+'</td></tr>';
+});
+h+='</tbody></table>';
+l.innerHTML=h;
+}
+
+// ===== PROFILE =====
+function renderP(){
+const db=DB.load();
+const u=db.u[G.user?.n];
+if(!u)return;
+$('pf-user').textContent=G.user.n;
+$('pf-games').textContent=u.st?.g||0;
+$('pf-hs').textContent=u.st?.hs||0;
+$('pf-cw').textContent=(u.st?.c||0)+' / '+(u.st?.w||0);
+$('pfn').value=u.name||G.user.n;
+$('pft').value=u.t||'default';
+}
+
+// ===== LEADERBOARD =====
+function renderLB(){
+const db=DB.load();
+const lb=db.lb||[];
+const l=$('lb-list');
+if(!lb.length){l.innerHTML='<div class="lb-empty">Henüz kayıt yok</div>';return}
+let h='';
+lb.sort((a,b)=>b.s-a.s).slice(0,100).forEach((e,i)=>{
+h+='<div class="lb-item"><span class="lb-rank">'+(i+1)+'</span><span class="lb-name">'+(e.n||'?')+'</span><span class="lb-score">'+e.s+'</span></div>';
+});
+l.innerHTML=h;
+}
+
+// ===== GAME =====
+function startA(){
+showS('arena');
+$('aq').style.display='block';
+G.run=false;
+G.score=0;
+G.combo=0;
+G.cor=0;
+G.wr=0;
+G.tot=0;
+G.tl=G.time||60;
+G.mt=G.time||60;
+G.pool=[];
+G.qIdx=0;
+$('p1s').textContent='0';
+$('cor-count').textContent='0';
+$('combo-dsp').textContent='';
+$('tb').className='timer-bar-fill';
+$('tb').style.width='100%';
+$('tmr').textContent=fmtTime(G.tl);
+
+// Generate pool
+const gen=genPool[G.topic];
+if(gen){
+G.pool=gen(G.diff);
+shuffle(G.pool);
+}
+
+const cd=$('cd');
+cd.classList.add('show');
+let c=3;
+$('cdn').textContent=c;
+sfx.cnt();
+const ci=setInterval(()=>{
+c--;
+$('cdn').textContent=c;
+if(c>0)sfx.cnt();
+if(c<=0){
+clearInterval(ci);
+cd.classList.remove('show');
+sfx.go();
+runA();
+}
+},700);
+}
+
+function fmtTime(s){
+const m=Math.floor(s/60),sec=s%60;
+return m+':'+(sec<10?'0':'')+sec;
+}
+
+function runA(){
+G.run=true;
+clearInterval(G.ti);
+G.ti=setInterval(tick,1000);
+nextQ();
+}
+
+function tick(){
+G.tl--;
+$('tmr').textContent=fmtTime(G.tl);
+const p=G.tl/G.mt*100;
+$('tb').style.width=Math.max(0,p)+'%';
+$('tb').className='timer-bar-fill'+(p<25?' urgent':'');
+if(G.tl<=0)endG();
+}
+
+function nextQ(){
+if(!G.run||G.tl<=0){endG();return}
+const q=G.pool[G.qIdx];
+if(!q){endG();return}
+G.qIdx++;
+G.ca=q.a;
+G.cq=q;
+$('qt').innerHTML=q.q;
+const meta=topicMeta[G.topic]||{icon:'❓',label:'?'};
+const badge=$('topic-badge');
+badge.textContent=meta.icon+' '+meta.label;
+badge.style.background='rgba('+hexToRgb(meta.color)+',.12)';
+badge.style.color=meta.color;
+$('qt').className='question-box qb-'+G.topic;
+const choices=genC(q.a,4);
+$('ag').innerHTML='';
+choices.forEach(ch=>{
+const btn=document.createElement('button');
+btn.className='choice-btn';
+btn.textContent=ch;
+btn.addEventListener('click',()=>checkAnswer(ch,q.a));
+$('ag').appendChild(btn);
+});
+}
+function hexToRgb(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return r+','+g+','+b}
+
+function checkAnswer(chosen,correct){
+if(!G.run)return;
+G.run=false;
+const btns=$('ag').querySelectorAll('.choice-btn');
+btns.forEach(b=>{
+b.style.pointerEvents='none';
+if(parseFloat(b.textContent)===correct)b.classList.add('correct');
+if(parseFloat(b.textContent)===chosen&&chosen!==correct)b.classList.add('wrong');
+});
+if(chosen===correct){
+G.score+=10;
+G.cor++;
+G.combo++;
+sfx.cor();
+const comboMsg=G.combo>=3?'🔥 '+G.combo+'× Combo!':'';
+$('combo-dsp').textContent=comboMsg;
+}else{
+G.score=Math.max(0,G.score-5);
+G.wr++;
+G.combo=0;
+sfx.wr();
+$('combo-dsp').textContent='';
+}
+G.tot++;
+$('p1s').textContent=G.score;
+$('cor-count').textContent=G.cor;
+setTimeout(()=>{
+$('combo-dsp').textContent='';
+if(!G.run&&G.tl>0){
+G.run=true;
+nextQ();
+}
+},800);
+}
+
+function endG(){
+G.run=false;
+clearInterval(G.ti);
+sfx.end();
+showS('end');
+$('final-score').textContent=G.score;
+const pct=G.tot>0?Math.round(G.cor/G.tot*100):0;
+$('final-stats').innerHTML=
+'Doğru: <b style=color:var(--accent2)>'+G.cor+'</b> &nbsp; Yanlış: <b style=color:var(--danger)>'+G.wr+'</b> &nbsp; Başarı: <b>%'+pct+'</b><br>'+
+'Soru: '+G.tot+' &nbsp; Konu: <b>'+topicLabel(G.topic)+'</b>';
+saveStats();
+}
+
+function topicLabel(t){
+const labels={dogal:'Doğal Sayılar',islem:'Dört İşlem',kesir:'Kesirler',ondalik:'Ondalık',yuzde:'Yüzdeler',veri:'Veri & Grafik',geometri:'Geometri',oruntu:'Örüntüler',problem:'Problemler'};
+return labels[t]||t;
+}
+
+function saveStats(){
+if(!G.user||G.user.n==='admin')return;
+const db=DB.load();
+const u=db.u[G.user.n];
+if(!u)return;
+if(!u.st)u.st={g:0,c:0,w:0,hs:0,mc:0};
+u.st.g=(u.st.g||0)+1;
+u.st.c=(u.st.c||0)+G.cor;
+u.st.w=(u.st.w||0)+G.wr;
+if(G.score>(u.st.hs||0))u.st.hs=G.score;
+if(G.combo>(u.st.mc||0))u.st.mc=G.combo;
+DB.save(db);
+const lb=db.lb||[];
+lb.push({n:u.name||G.user.n,s:G.score,t:topicLabel(G.topic),d:G.diff});
+if(lb.length>200)lb.splice(0,lb.length-200);
+db.lb=lb;
+DB.save(db);
+}
+
+// ===== FULLSCREEN =====
+$('fs').addEventListener('click',()=>{
+if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+else document.exitFullscreen();
+});
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown',e=>{
+if(e.key==='Enter'){
+const a=qs('.screen.active');
+if(a&&a.id==='auth'){
+const tab=qs('.auth-tab.active');
+if(tab&&tab.dataset.tab==='login')$('li-btn').click();
+else $('re-btn').click();
+}
+}
+if(e.key==='Escape'){
+const a=qs('.screen.active');
+if(a&&a.id==='arena'){$('aq').click()}
+}
+});
+
+// ===== AUTO LOGIN =====
+const cur=DB.getCur();
+if(cur&&cur.n&&cur.n!=='admin'){
+const db=DB.load();
+if(db.u[cur.n]){
+G.user={...db.u[cur.n],n:cur.n};
+enterM();
+}
+}
+
+})();
+</script>
+</body>
+</html>
